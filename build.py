@@ -2,6 +2,7 @@
 import hashlib
 import html
 import json
+import math
 import random
 import re
 import sys
@@ -11,6 +12,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import content  # noqa: E402
 import demos  # noqa: E402
+from topics import exam_bank  # noqa: E402
 
 WALKS = demos.walkthroughs()
 PROBLEMS = []
@@ -115,6 +117,7 @@ def md(src, where):
 
 def prepare_quiz(q, qid):
     """Strip the '*' answer marker, check the question, return the page copy."""
+    tf = bool(q.get("tf"))
     marked = [j for j, o in enumerate(q["options"]) if o.startswith("*")]
     if len(marked) != 1:
         fail(f"{qid}: {len(marked)} options marked correct (need exactly 1): {q['q']}")
@@ -123,12 +126,17 @@ def prepare_quiz(q, qid):
     right = opts[marked[0]]
     # Authors tend to put the answer in the same slot; reorder options so the key isn't guessable.
     # Numeric option sets are sorted instead; the order is fixed per question id, so builds are stable.
-    if all(re.fullmatch(r"[\d,.]+", o.strip()) for o in opts):
+    if tf:
+        pass   # True stays first
+    elif all(re.fullmatch(r"[\d,.]+", o.strip()) for o in opts):
         opts = sorted(opts, key=lambda o: float(o.replace(",", "")))
     else:
         random.Random(int(hashlib.sha256(qid.encode()).hexdigest(), 16)).shuffle(opts)
     marked = [opts.index(right)]
-    if not 4 <= len(opts) <= 5:
+    if tf:
+        if opts != ["True", "False"]:
+            fail(f"{qid}: a True/False question needs exactly the options True, False")
+    elif not 4 <= len(opts) <= 5:
         fail(f"{qid}: {len(opts)} options (need 4 or 5)")
     if len(set(o.strip().lower() for o in opts)) != len(opts):
         fail(f"{qid}: duplicate options {opts}")
@@ -139,6 +147,12 @@ def prepare_quiz(q, qid):
         fail(f"{qid}: answer index out of range")
     if q.get("code"):
         out["code"] = q["code"]
+    if q.get("exam"):
+        out["exam"] = True
+    if tf:
+        out["tf"] = True
+    if q.get("exam") and "Beyond the slides" not in q["why"] and "BEYOND" in q["why"]:
+        fail(f"{qid}: unexpanded BEYOND marker")
     for txt in [q["q"], q["why"]] + opts:
         if "—" in txt:
             fail(f"{qid}: em dash in text")
@@ -197,18 +211,31 @@ def main():
     long_rate = {}
     for t in topics:
         hits = 0
-        for q in t["quizzes"]:
+        mc = [q for q in t["quizzes"] if not q.get("tf")]
+        for q in mc:
             lens = [len(o) for o in q["options"]]
             if lens[q["answer"]] == max(lens) and lens.count(max(lens)) == 1:
                 hits += 1
-        long_rate[t["id"]] = (hits, len(t["quizzes"]))
-        if hits > 0.35 * len(t["quizzes"]):
-            fail(f"{t['id']}: correct option is the longest in {hits} of {len(t['quizzes'])} questions (limit 35%)")
+        long_rate[t["id"]] = (hits, len(mc))
+        if hits > 0.35 * len(mc):
+            fail(f"{t['id']}: correct option is the longest in {hits} of {len(mc)} questions (limit 35%)")
+
+    for b in exam_bank.verify():
+        fail("exam bank: " + b)
+    share = content.MOCK_EXAM_SHARE
+    for t in topics:
+        need = math.ceil(share * plan[t["id"]])
+        pool = sum(1 for q in t["quizzes"] if q.get("exam"))
+        if pool < need:
+            fail(f"{t['id']}: only {pool} exam-level questions, mock needs {need}")
+    if sum(math.ceil(share * n) for n in plan.values()) < 0.6 * content.MOCK_TOTAL:
+        fail("mock exam-level share below 60%")
 
     slots = [0] * 5
     for t in topics:
         for q in t["quizzes"]:
-            slots[q["answer"]] += 1
+            if not q.get("tf"):
+                slots[q["answer"]] += 1
     if max(slots[:4]) > 0.4 * sum(slots):
         fail(f"answer positions are lopsided: {slots}")
 
@@ -219,7 +246,8 @@ def main():
     print("Verified answer keys and demo answers:")
     for t in topics:
         sections = t["notes"].count("<h3>")
-        print(f"  {t['id']:<10} {sections:>2} note sections  {len(t['quizzes']):>2} questions  demos: {', '.join(t['demos']) or '-'}  mock: {plan[t['id']]}")
+        ne = sum(1 for q in t["quizzes"] if q.get("exam"))
+        print(f"  {t['id']:<10} {sections:>2} note sections  {len(t['quizzes']):>2} questions ({ne} exam-level)  demos: {', '.join(t['demos']) or '-'}  mock: {plan[t['id']]}")
     print(f"  answer positions A-E: {slots}")
     print("  correct option strictly longest: " + ", ".join(f"{k} {h}/{n} ({h / n:.0%})" for k, (h, n) in long_rate.items()))
     print(f"  total: {nq} questions; mock draws {content.MOCK_TOTAL} in {content.MOCK_MINUTES} min")
@@ -227,7 +255,7 @@ def main():
           f"{len(exported['modesPractice'])} modes, {len(exported['sboxPractice'])} S-box, {len(exported['dhTasks'])} DH, "
           f"{len(exported['rsaTasks'])} RSA, {len(exported['sorter'])} sorter; walkthroughs: {', '.join(exported['walks'])}")
 
-    data = {"topics": topics, "demos": exported, "mockPlan": plan, "mockMinutes": content.MOCK_MINUTES}
+    data = {"topics": topics, "demos": exported, "mockPlan": plan, "mockMinutes": content.MOCK_MINUTES, "mockExamShare": content.MOCK_EXAM_SHARE}
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     tpl = (HERE / "template.html").read_text(encoding="utf-8")
     if "/*__DATA__*/null" not in tpl:

@@ -88,6 +88,7 @@ pre.code code { background: none; padding: 0; font-size: 1em; }
 .quiz-list { display: grid; gap: 16px; }
 .quiz { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .quiz-q { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; display: flex; gap: 10px; flex-wrap: wrap; }
+.quiz-q .exam-tag { color: var(--mark-ink); background: var(--mark); padding: 0 8px; border-radius: 999px; letter-spacing: .06em; }
 .quiz-q .got { color: var(--pass); } .quiz-q .missed { color: var(--fail); }
 .qtext { margin: 0; font-weight: 500; }
 .options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -331,7 +332,7 @@ function quizHTML(q, n, label) {
   const st = results[q.id];
   const tag = q.id && st !== undefined ? `<span class="${st ? "got" : "missed"}">${st ? "Answered correctly before" : "Missed before"}</span>` : "";
   return `<div class="quiz" data-qid="${esc(q.id || "")}">
-    <div class="quiz-q"><span>${esc(label || "Question " + n)}</span>${tag}</div>
+    <div class="quiz-q"><span>${esc(label || "Question " + n)}</span>${q.exam ? '<span class="exam-tag">Exam level</span>' : ""}${tag}</div>
     <p class="qtext">${esc(q.q)}</p>
     ${q.code ? codeBlock(q.code) : ""}
     <div class="options ${short ? "short" : ""}">${q.options.map((o, j) => `<button class="opt" data-j="${j}"><span class="ltr">${LETTERS[j]}</span><span class="otx">${esc(o)}</span></button>`).join("")}</div>
@@ -854,7 +855,7 @@ function renderHome() {
   <header class="hero">
     <h1>45 questions. <span class="hl">120 minutes.</span> Every lecture.</h1>
     <span class="chip">${esc(when)}</span>
-    <p class="lede">A crash course for the CPS633 Computer Security final: short notes on every lecture, a bank of ${Object.keys(QBANK).length} exam-style multiple-choice questions, interactive demos for the models and the maths, and a timed 45-question mock.</p>
+    <p class="lede">A crash course for the CPS633 Computer Security final: short notes on every lecture, a bank of ${Object.keys(QBANK).length} exam-style questions (multiple choice and true/false), interactive demos for the models and the maths, and a timed 45-question mock.</p>
   </header>
 
   <div class="facts" role="list">
@@ -872,7 +873,8 @@ function renderHome() {
       <li>The exam information says nothing about marks per question or penalties for wrong answers. Check D2L; if there is no penalty, never leave a question blank.</li>
       <li>No calculator: any RSA, Diffie-Hellman or risk arithmetic will use small numbers. Practise reducing mod n by hand on the public-key page.</li>
       <li>No electronic devices on your desk or person, watches included (course outline). Bring a pen and pencil.</li>
-      <li>The course files contain no sample or past exam, so every question here is new, written to match the emphasis list below and the slides' own wording. Your official sources are the lecture slides on D2L.</li>
+      <li>Past finals (student-shared copies, including Fall 2023) mixed 2-point true/false questions with multiple-choice questions worth up to 9 points, many of them scenario or calculation questions (IPsec packet layouts, BLP/Biba virus spread, Diffie-Hellman, RSA). This term's information says 45 multiple-choice questions, so expect that format, but the same kinds of questions.</li>
+      <li>Every question here is original. The ones tagged <strong>Exam level</strong> are close twins of past-final questions with new wording and numbers; each topic page can show only those. Some past-final topics (Signal, elliptic curves, SET, BB84 and others) are not on this term's slides; their explanations are marked "Beyond the slides". Your official sources are the lecture slides on D2L.</li>
     </ul>
   </section>
 
@@ -923,7 +925,8 @@ function renderTopic(t) {
   <section class="block"><h2>Notes</h2><div class="notes">${t.notes}</div></section>
   ${t.demos.length ? `<section class="block"><h2>Try it</h2>${t.demos.map(d => DEMOS[d][0]()).join("")}</section>` : ""}
   <section class="block"><h2>Exam-style questions <span class="eyebrow" style="margin-left:6px">${r}/${n} right first time</span></h2>
-    <div class="q-tools"><button class="btn btn-sm" id="q-reset">Clear my answers on this page</button><span class="source-note">${answered} of ${n} attempted. Only your first answer to each question counts.</span></div>
+    <div class="q-tools"><div class="tabs" role="group" aria-label="Which questions"><button class="btn btn-sm" data-qf="all" aria-pressed="true">All ${n}</button><button class="btn btn-sm" data-qf="exam" aria-pressed="false">Exam level only (${t.quizzes.filter(q => q.exam).length})</button></div><button class="btn btn-sm" id="q-reset">Clear my answers on this page</button><span class="source-note">${answered} of ${n} attempted. Only your first answer to each question counts.</span></div>
+    <p class="source-note">"Exam level" questions are modelled on questions from past CPS633 finals: same idea and difficulty, new wording and numbers. Some past-final topics go beyond this term's slides; those explanations say so.</p>
     <div class="quiz-list">${t.quizzes.map((q, i) => quizHTML(q, i + 1)).join("")}</div></section>
   ${pager(t.id)}`;
 }
@@ -941,10 +944,13 @@ function drawMock(previous) {
   /* per-topic counts from the exam-info weighting; prefer questions not in the previous mock */
   const prev = new Set(previous || []);
   const ids = [];
+  const pick = (pool, k) => shuffle(pool.filter(i => !prev.has(i))).concat(shuffle(pool.filter(i => prev.has(i)))).slice(0, k);
   Object.entries(DATA.mockPlan).forEach(([tid, n]) => {
-    const pool = TOPIC[tid].quizzes.map(q => q.id);
-    const fresh = shuffle(pool.filter(i => !prev.has(i))), old = shuffle(pool.filter(i => prev.has(i)));
-    ids.push(...fresh.concat(old).slice(0, n));
+    /* at least MOCK_EXAM_SHARE of each topic's questions come from the exam-level pool */
+    const qs = TOPIC[tid].quizzes, exam = qs.filter(q => q.exam).map(q => q.id), other = qs.filter(q => !q.exam).map(q => q.id);
+    const e = pick(exam, Math.min(exam.length, Math.ceil(DATA.mockExamShare * n)));
+    const rest = pick(other.concat(exam.filter(i => !e.includes(i))), n - e.length);
+    ids.push(...e, ...rest);
   });
   return shuffle(ids);
 }
@@ -958,7 +964,7 @@ function renderMock() {
   const answered = Object.keys(mock.answers).length;
   const head = `<header class="page-head">
     <h1>Mock exam</h1>
-    <p class="lede">${MOCK_N} multiple-choice questions in ${DATA.mockMinutes} minutes, drawn from the question bank in the exam's proportions. Answers and explanations appear only after you submit. "New mock" draws a different set.</p>
+    <p class="lede">${MOCK_N} questions in ${DATA.mockMinutes} minutes, drawn from the question bank in the exam's proportions, with at least ${Math.round(DATA.mockExamShare * 100)}% exam-level questions modelled on past finals. Answers and explanations appear only after you submit. "New mock" draws a different set.</p>
   </header>
   <div class="timer">
     <span class="clock" id="clock">${fmtClock(mock.left)}</span>
@@ -979,7 +985,7 @@ function renderMock() {
   const qs = mock.ids.map((id, i) => {
     const q = QBANK[id], mine = mock.answers[id];
     return `<div class="quiz" data-mq="${esc(id)}">
-      <div class="quiz-q"><span>Question ${i + 1} of ${MOCK_N}</span>${mock.submitted ? `<span>${esc(TOPIC[q.topic].nav)}</span>` : ""}</div>
+      <div class="quiz-q"><span>Question ${i + 1} of ${MOCK_N}</span>${q.exam ? '<span class="exam-tag">Exam level</span>' : ""}${mock.submitted ? `<span>${esc(TOPIC[q.topic].nav)}</span>` : ""}</div>
       <p class="qtext">${esc(q.q)}</p>${q.code ? codeBlock(q.code) : ""}
       <div class="options">${q.options.map((o, j) => {
         let cls = "";
@@ -1055,6 +1061,13 @@ function render() {
     const t = TOPIC[v];
     view.querySelectorAll(".quiz[data-qid]").forEach(el => { if (!el.dataset.qid) return; const q = QBANK[el.dataset.qid]; wireQuiz(el, q, ok => recordQuiz(q.id, ok)); });
     t.demos.forEach(d => DEMOS[d][1]());
+    view.querySelectorAll("[data-qf]").forEach(b => b.addEventListener("click", () => {
+      const only = b.dataset.qf === "exam";
+      view.querySelectorAll("[data-qf]").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+      view.querySelectorAll(".quiz-list > .quiz[data-qid]").forEach(el => { el.hidden = only && !QBANK[el.dataset.qid].exam; });
+      store.set("examOnly", only);
+    }));
+    if (store.get("examOnly", false)) view.querySelector('[data-qf="exam"]').click();
     const rs = document.getElementById("q-reset");
     let armed = false;
     rs.addEventListener("click", () => {
@@ -1074,7 +1087,7 @@ function setPresenter(on) {
   document.getElementById("presenter-toggle").setAttribute("aria-pressed", on ? "true" : "false");
   if (!on) document.querySelectorAll(".stop-current").forEach(s => s.classList.remove("stop-current"));
 }
-function stops() { return [...document.querySelectorAll("#view .notes h3, #view .walk-slot, #view .demo, #view .quiz")]; }
+function stops() { return [...document.querySelectorAll("#view .notes h3, #view .walk-slot, #view .demo, #view .quiz")].filter(el => !el.closest("[hidden]")); }
 function step(dir) {
   const list = stops(); if (!list.length) return;
   const cur = list[stopIndex];
