@@ -193,6 +193,18 @@ def main():
         if x["answer"] not in ("Hash", "MAC", "Signature"):
             fail("sorter answer " + x["answer"])
 
+    # Length cue: the right option should not usually be the longest one (base rate 20-25%).
+    long_rate = {}
+    for t in topics:
+        hits = 0
+        for q in t["quizzes"]:
+            lens = [len(o) for o in q["options"]]
+            if lens[q["answer"]] == max(lens) and lens.count(max(lens)) == 1:
+                hits += 1
+        long_rate[t["id"]] = (hits, len(t["quizzes"]))
+        if hits > 0.35 * len(t["quizzes"]):
+            fail(f"{t['id']}: correct option is the longest in {hits} of {len(t['quizzes'])} questions (limit 35%)")
+
     slots = [0] * 5
     for t in topics:
         for q in t["quizzes"]:
@@ -209,6 +221,7 @@ def main():
         sections = t["notes"].count("<h3>")
         print(f"  {t['id']:<10} {sections:>2} note sections  {len(t['quizzes']):>2} questions  demos: {', '.join(t['demos']) or '-'}  mock: {plan[t['id']]}")
     print(f"  answer positions A-E: {slots}")
+    print("  correct option strictly longest: " + ", ".join(f"{k} {h}/{n} ({h / n:.0%})" for k, (h, n) in long_rate.items()))
     print(f"  total: {nq} questions; mock draws {content.MOCK_TOTAL} in {content.MOCK_MINUTES} min")
     print(f"  demo practice: {len(exported['acPractice'])} BLP/Biba, {len(exported['cwPractice'])} Chinese Wall, "
           f"{len(exported['modesPractice'])} modes, {len(exported['sboxPractice'])} S-box, {len(exported['dhTasks'])} DH, "
