@@ -1,0 +1,1114 @@
+<title>CPS633 Final Crash Course</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: fixed left rail of topics + one reading column; rail becomes a scrolling top strip on phones. */
+:root {
+  --bg: #F3F5F8; --surface: #FFFFFF; --surface-2: #E9EDF3; --ink: #141B26; --muted: #556072; --line: #D6DCE5;
+  --accent: #2B45C9; --accent-ink: #FFFFFF; --accent-soft: #E1E6FB;
+  --mark: #FFE45C; --mark-ink: #332A00;
+  --pass: #1D7647; --pass-soft: #DCF2E5; --fail: #B3261E; --fail-soft: #FBE4E2;
+  --code-bg: #F7F8FB; --syn-kw: #8A2BB8; --syn-str: #1D7647; --syn-num: #B54708; --syn-com: #7A8496; --syn-fn: #2B45C9;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1218; --surface: #161C25; --surface-2: #1F2733; --ink: #E7EBF2; --muted: #9BA6B6; --line: #2B3441;
+  --accent: #93A6FF; --accent-ink: #0E1218; --accent-soft: #1F2B57;
+  --mark: #E8CE48; --mark-ink: #241E00;
+  --pass: #63D396; --pass-soft: #11301F; --fail: #FF8B80; --fail-soft: #3B1715;
+  --code-bg: #111720; --syn-kw: #D59BFF; --syn-str: #7FD8A4; --syn-num: #FFB46B; --syn-com: #7D889A; --syn-fn: #93A6FF;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0E1218; --surface: #161C25; --surface-2: #1F2733; --ink: #E7EBF2; --muted: #9BA6B6; --line: #2B3441;
+  --accent: #93A6FF; --accent-ink: #0E1218; --accent-soft: #1F2B57;
+  --mark: #E8CE48; --mark-ink: #241E00;
+  --pass: #63D396; --pass-soft: #11301F; --fail: #FF8B80; --fail-soft: #3B1715;
+  --code-bg: #111720; --syn-kw: #D59BFF; --syn-str: #7FD8A4; --syn-num: #FFB46B; --syn-com: #7D889A; --syn-fn: #93A6FF;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.6; }
+a { color: var(--accent); }
+h1, h2, h3, h4 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+code { font-family: var(--f-mono); font-size: .88em; background: var(--surface-2); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--line); background: var(--surface);
+  padding-block: 22px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; display: flex; flex-direction: column; gap: 18px; }
+.brand { font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; letter-spacing: -.01em; text-decoration: none; color: var(--ink); display: block; }
+.brand small { display: block; font-family: var(--f-body); font-weight: 500; font-size: .78rem; color: var(--muted); letter-spacing: .02em; }
+.nav { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.nav-group { font-size: .7rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 12px 0 4px 10px; font-weight: 600; }
+.nav a { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; text-decoration: none; color: var(--ink); font-size: .94rem; }
+.nav a:hover { background: var(--surface-2); }
+.nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav .prog { margin-left: auto; font-family: var(--f-mono); font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav .prog.done { color: var(--pass); font-weight: 600; }
+.rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.rail-note { font-size: .78rem; color: var(--muted); margin: 0; }
+
+main { min-width: 0; padding-block: 40px 96px; padding-left: max(16px, 4vw); padding-right: max(16px, env(safe-area-inset-right, 0px), 4vw); }
+.col { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.eyebrow { font-size: .74rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; color: var(--muted); }
+.page-head { display: flex; flex-direction: column; gap: 10px; }
+.page-head h1 { font-size: clamp(2rem, 4.5vw, 2.9rem); font-weight: 800; letter-spacing: -.02em; }
+.lede { font-size: 1.08rem; color: var(--muted); max-width: 62ch; margin: 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--mark); color: var(--mark-ink); width: fit-content; max-width: 100%; }
+.chip.soft { background: var(--surface-2); color: var(--muted); }
+
+section.block { display: flex; flex-direction: column; gap: 14px; }
+section.block > h2 { font-size: 1.45rem; font-weight: 700; border-top: 1px solid var(--line); padding-top: 22px; }
+.notes { display: flex; flex-direction: column; gap: 14px; }
+.notes h3 { font-size: 1.15rem; font-weight: 700; margin-top: 10px; }
+.notes p, .notes ul, .notes ol { margin: 0; max-width: 68ch; }
+.notes li { margin: 3px 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); background: var(--surface-2); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+
+pre.code { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font-family: var(--f-mono); font-size: .87rem; line-height: 1.55; }
+pre.code code { background: none; padding: 0; font-size: 1em; }
+
+.callout { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.callout p { margin: 0; min-width: 0; }
+.callout-label { flex: none; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; border-radius: 4px; margin-top: 3px; }
+.trap .callout-label { background: var(--mark); color: var(--mark-ink); }
+.tip .callout-label { background: var(--accent-soft); color: var(--accent); }
+
+/* multiple-choice questions */
+.quiz-list { display: grid; gap: 16px; }
+.quiz { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.quiz-q { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; display: flex; gap: 10px; flex-wrap: wrap; }
+.quiz-q .got { color: var(--pass); } .quiz-q .missed { color: var(--fail); }
+.qtext { margin: 0; font-weight: 500; }
+.options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.options.short { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.opt { text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: .95rem; display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.opt .ltr { flex: none; font-family: var(--f-mono); font-size: .8rem; font-weight: 600; color: var(--muted); }
+.opt .otx { min-width: 0; overflow-wrap: anywhere; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--pass); background: var(--pass-soft); color: var(--pass); font-weight: 600; }
+.opt.right .ltr, .opt.wrong .ltr { color: inherit; }
+.opt.wrong { border-color: var(--fail); background: var(--fail-soft); color: var(--fail); }
+.why { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); font-size: .95rem; }
+.why strong { margin-right: 4px; }
+.btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .9rem; font-weight: 500; }
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-sm { padding: 6px 12px; font-size: .85rem; min-height: 32px; width: fit-content; }
+.btn.armed { border-color: var(--fail); color: var(--fail); }
+.q-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.q-tools .source-note { margin-left: auto; }
+
+/* interactive demos */
+.demo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.demo h3 { font-size: 1.12rem; font-weight: 700; }
+.demo-intro { margin: 0; color: var(--muted); font-size: .95rem; max-width: 68ch; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.ctl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ctl { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-width: 0; }
+.ctl-title { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; color: var(--muted); }
+.ctl label { display: flex; align-items: center; gap: 8px; font-size: .92rem; }
+.ctl label input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+select, .num { font: inherit; font-size: .92rem; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); min-height: 38px; max-width: 100%; }
+.num { width: 7.5em; font-family: var(--f-mono); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.verdict { padding: 12px 14px; border-radius: 8px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; }
+.verdict b.ok { color: var(--pass); } .verdict b.no { color: var(--fail); }
+.verdict p { margin: 0; }
+.rule { font-family: var(--f-mono); font-size: .85rem; overflow-wrap: anywhere; }
+.yes { color: var(--pass); font-weight: 600; } .noo { color: var(--fail); font-weight: 600; }
+.scen { padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; display: flex; flex-direction: column; gap: 10px; }
+.scen-count { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.score-line { font-size: .9rem; color: var(--muted); }
+.cw-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.cw-class { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--bg); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cw-co { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cw-co .name { font-weight: 600; flex: 1 1 6em; }
+.cw-co.seen .name::after { content: " (read)"; font-weight: 500; color: var(--accent); font-size: .85em; }
+.cw-log { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; font-size: .92rem; }
+.pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.pic { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pic canvas { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 6px; background: #000; }
+.pic span { font-size: .85rem; font-weight: 600; }
+.pic small { font-size: .8rem; color: var(--muted); }
+.sbox-wrap table { font-family: var(--f-mono); font-size: .8rem; }
+.sbox-wrap th, .sbox-wrap td { padding: 4px 6px; text-align: center; }
+.sbox-wrap td.hit { background: var(--mark); color: var(--mark-ink); font-weight: 700; }
+.fieldcheck { display: inline-flex; align-items: center; gap: 6px; font-size: .92rem; }
+.fieldcheck .m { font-weight: 700; min-width: 1em; }
+.work { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--code-bg); border: 1px solid var(--line); font-family: var(--f-mono); font-size: .85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* home */
+.hero { display: flex; flex-direction: column; gap: 14px; }
+.hero h1 { font-size: clamp(2.3rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.03em; }
+.hl { background: linear-gradient(transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%); padding: 0 .1em; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.fact { background: var(--surface); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.fact b { font-family: var(--f-display); font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fact span { font-size: .85rem; color: var(--muted); }
+.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.area { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: var(--ink); min-width: 0; }
+.area:hover { border-color: var(--accent); }
+.area b { font-family: var(--f-display); font-size: 1.05rem; }
+.area span { font-size: .88rem; color: var(--muted); }
+.area .prog { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); margin-top: 4px; }
+.rules { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+td.t { font-family: var(--f-mono); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+.source-note { font-size: .85rem; color: var(--muted); margin: 0; max-width: 68ch; }
+
+/* mock */
+.timer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.clock { font-family: var(--f-mono); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.clock.low { color: var(--fail); }
+.timer .score { margin-left: auto; font-weight: 600; font-size: .92rem; }
+.mock-result { padding: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.mock-result h2 { font-size: 1.6rem; }
+.mock-result table td, .mock-result table th { padding: 6px 10px; }
+.pager { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--line); }
+.pager a { text-decoration: none; font-weight: 600; }
+
+/* presenter mode */
+.presenter-toggle { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+.presenter-toggle::after { content: "Off" / ""; font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+.presenter-toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.presenter-toggle[aria-pressed="true"]::after { content: "On" / ""; color: var(--accent-ink); }
+:root[data-presenter] { font-size: 125%; }
+:root[data-presenter] body { font-size: 1rem; }   /* 20px: body is 16px px-based otherwise */
+:root[data-presenter] .col { max-width: 1040px; }
+:root[data-presenter] pre.code { font-size: 1rem; }
+.opt.picked { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.opt.picked .ltr { color: inherit; }
+.stop-current { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: var(--radius); }
+.notes h3, .demo, .quiz, .walk-slot { scroll-margin-top: 24px; }
+.presenter-hint { display: none; font-size: .8rem; color: var(--muted); }
+:root[data-presenter] .presenter-hint { display: block; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Step-through player (same look as the CPS109 "Watch it run" player): the protocol's steps
+   as numbered lines, a narration line, and what each party knows, with a timeline and transport. */
+.tracer { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.tracer:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius); }
+.tr-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.tr-title { font-family: var(--f-display); font-weight: 700; font-size: 1.02rem; }
+.tr-head code { white-space: pre-wrap; }
+.tr-code { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 0; overflow-x: auto; font-family: var(--f-mono); font-size: .82rem; line-height: 1.65; }
+.tr-line { display: grid; grid-template-columns: 2.4em 18px minmax(0, 1fr); align-items: center; padding-right: 14px; }
+.tr-line > span:last-child { white-space: normal; overflow-wrap: anywhere; }
+.tr-line .ln { color: var(--muted); text-align: right; padding-right: 2px; font-variant-numeric: tabular-nums; user-select: none; }
+.tr-line .mk { justify-self: center; width: 7px; height: 10px; }
+.tr-line.ran { background: var(--surface-2); }
+.tr-line.ran .mk { background: var(--muted); clip-path: polygon(0 0, 100% 50%, 0 100%, 0 78%, 62% 50%, 0 22%); }
+.tr-line.next { background: var(--accent-soft); }
+.tr-line.next .ln { color: var(--accent); font-weight: 600; }
+.tr-line.next .mk { background: var(--accent); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.tr-say { display: flex; flex-direction: column; gap: 2px; min-height: 3.3em; }
+.tr-did { margin: 0; font-size: .95rem; font-weight: 500; overflow-wrap: anywhere; }
+.tr-did .tr-ln { color: var(--muted); font-weight: 600; margin-right: 4px; }
+.tr-state { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; min-width: 0; }
+.tr-frame { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 10px 0 12px; align-content: start; }
+.tr-fn { grid-column: 1 / -1; font-family: var(--f-mono); font-size: .8rem; font-weight: 600; color: var(--accent); }
+.tr-var { display: contents; }
+.tr-name { font-family: var(--f-mono); font-weight: 600; font-size: .85rem; line-height: 2em; }
+.tr-val { font-family: var(--f-mono); font-size: .85rem; line-height: 2em; min-width: 0; overflow-wrap: anywhere; }
+.tr-val > .txt { padding: 1px 4px; border-radius: 4px; }
+.tr-empty { color: var(--muted); font-size: .85rem; grid-column: 1 / -1; margin: 0; }
+.chg { background: var(--mark); color: var(--mark-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .tr-val .chg { animation: tr-pop .5s cubic-bezier(.16, 1, .3, 1); display: inline-block; }
+  @keyframes tr-pop { from { transform: scale(1.18); } to { transform: scale(1); } }
+}
+.tr-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .76rem; color: var(--muted); margin: -4px 0 0; }
+.tr-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tr-legend i { width: 14px; height: 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); }
+.tr-legend i.lg-chg { background: var(--mark); border-color: var(--mark); }
+.tr-legend i.lg-next { background: var(--accent-soft); border-color: var(--accent); }
+.tr-timeline { display: flex; align-items: center; gap: 12px; }
+.tr-timeline input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+.tr-count { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 7.5em; text-align: right; }
+.tr-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tr-controls .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 44px; padding: 6px 10px; }
+.tr-controls .btn svg { width: 15px; height: 15px; fill: currentColor; }
+.tr-controls .play { min-width: 104px; }
+.tr-speed { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); }
+.tr-speed select { min-height: 40px; }
+.tr-keys { margin: 0; font-size: .78rem; color: var(--muted); }
+
+@media (max-width: 860px) {
+  .walk-slot, .notes h3, .demo, .quiz { scroll-margin-top: 88px; }   /* clear the sticky top strip */
+  .tr-keys { display: none; }
+  .tr-controls { gap: 6px; }
+  .tr-controls .play { min-width: 84px; }   /* five transport buttons fit one row at 375px */
+  .presenter-toggle { width: auto; flex: none; gap: 8px; white-space: nowrap; }
+  select, .num { font-size: 16px; }   /* below 16px, iOS zooms the page when a field gets focus */
+  .timer { top: calc(env(safe-area-inset-top, 0px) + var(--rail-h, 64px)); }   /* sit below the sticky top strip */
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: sticky; top: env(safe-area-inset-top, 0px); height: auto; z-index: 10; flex-direction: row; align-items: center; gap: 12px; overflow-x: auto; overflow-y: hidden;
+    padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-right: 0; border-bottom: 1px solid var(--line); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--surface); }
+  .brand small, .nav-group, .rail-note { display: none; }
+  .brand { white-space: nowrap; font-size: 1rem; }
+  .nav { flex-direction: row; gap: 4px; }
+  .nav a { white-space: nowrap; padding: 6px 10px; font-size: .88rem; }
+  .nav .prog { display: none; }
+  .rail-foot { margin: 0; }
+  main { padding-block: 24px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .quiz, .demo { padding: 14px; }
+}
+</style>
+
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="#home">CPS633 Crash Course<small>Final exam review · Fall 2026</small></a>
+    <ul class="nav" id="nav"></ul>
+    <div class="rail-foot">
+      <button class="btn presenter-toggle" id="presenter-toggle" aria-pressed="false" aria-keyshortcuts="p" title="Projector view: answers stay hidden until you reveal them. Shortcut: P">Presenter mode</button>
+      <p class="rail-note">Progress is saved in this browser only.</p>
+    </div>
+  </aside>
+  <main><div class="col" id="view"></div></main>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const D = DATA.demos;
+const EXAM_DATE = new Date(2026, 11, 13);
+const ORDER = ["home", ...DATA.topics.map(t => t.id), "mock"];
+const TOPIC = Object.fromEntries(DATA.topics.map(t => [t.id, t]));
+const QBANK = {};
+DATA.topics.forEach(t => t.quizzes.forEach(q => { QBANK[q.id] = Object.assign({ topic: t.id }, q); }));
+const MOCK_N = Object.values(DATA.mockPlan).reduce((a, b) => a + b, 0);
+const MOCK_SECS = DATA.mockMinutes * 60;
+
+/* ---------- storage (best effort) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("cps633cc:" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("cps633cc:" + k, JSON.stringify(v)); } catch (e) {} }
+};
+/* quiz results: id -> 1 (first answer right) or 0 (first answer wrong). Presenter-mode reveals don't count. */
+let results = store.get("quiz", {});
+function recordQuiz(id, ok) { if (id in results) return; results[id] = ok ? 1 : 0; store.set("quiz", results); renderNav(); }
+function topicProgress(t) { const ids = t.quizzes.map(q => q.id); return [ids.filter(i => results[i] === 1).length, ids.filter(i => i in results).length, ids.length]; }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const codeBlock = src => '<pre class="code"><code>' + esc(src) + "</code></pre>";
+const LETTERS = "ABCDE";
+function isPresenter() { return document.documentElement.hasAttribute("data-presenter"); }
+
+/* ---------- nav ---------- */
+function renderNav() {
+  const cur = currentView();
+  const link = (id, label, prog) => `<li><a href="#${id}" ${cur === id ? 'aria-current="page"' : ""}>${esc(label)}${prog || ""}</a></li>`;
+  const pr = t => { const [right, , total] = topicProgress(t); return `<span class="prog ${right === total ? "done" : ""}" title="questions answered correctly">${right}/${total}</span>`; };
+  const best = store.get("mockBest", null);
+  document.getElementById("nav").innerHTML =
+    link("home", "Overview & session plan") +
+    '<li class="nav-group">Topics</li>' +
+    DATA.topics.map(t => link(t.id, t.nav, pr(t))).join("") +
+    '<li class="nav-group">Practice</li>' +
+    link("mock", "Mock exam", best !== null ? `<span class="prog" title="best mock score">${best}/${MOCK_N}</span>` : "");
+}
+
+/* ---------- multiple choice ---------- */
+function quizHTML(q, n, label) {
+  const short = q.options.every(o => o.length <= 18);
+  const st = results[q.id];
+  const tag = q.id && st !== undefined ? `<span class="${st ? "got" : "missed"}">${st ? "Answered correctly before" : "Missed before"}</span>` : "";
+  return `<div class="quiz" data-qid="${esc(q.id || "")}">
+    <div class="quiz-q"><span>${esc(label || "Question " + n)}</span>${tag}</div>
+    <p class="qtext">${esc(q.q)}</p>
+    ${q.code ? codeBlock(q.code) : ""}
+    <div class="options ${short ? "short" : ""}">${q.options.map((o, j) => `<button class="opt" data-j="${j}"><span class="ltr">${LETTERS[j]}</span><span class="otx">${esc(o)}</span></button>`).join("")}</div>
+    <p class="why" hidden tabindex="-1"></p>
+    <button class="btn btn-sm" data-reveal>Reveal answer</button>
+  </div>`;
+}
+function wireQuiz(el, q, onAnswer) {
+  const why = el.querySelector(".why");
+  let picked;
+  const finish = chosen => {
+    const hadFocus = el.contains(document.activeElement);
+    el.querySelectorAll(".opt").forEach(b => {
+      const j = +b.dataset.j; b.disabled = true; b.classList.remove("picked");
+      if (j === q.answer) b.classList.add("right");
+      else if (j === chosen) b.classList.add("wrong");
+      if (j === chosen) b.setAttribute("aria-pressed", "true"); else b.removeAttribute("aria-pressed");
+    });
+    why.innerHTML = `<strong>${chosen === undefined ? "Answer: " + LETTERS[q.answer] + "." : chosen === q.answer ? "Correct." : "Not quite. The answer is " + LETTERS[q.answer] + "."}</strong>${esc(q.why)}`;
+    why.hidden = false;
+    el.querySelector("[data-reveal]").hidden = true;
+    if (hadFocus) why.focus();   /* the focused control just disappeared: move focus to the answer */
+  };
+  const reveal = el.querySelector("[data-reveal]");
+  el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+    const j = +b.dataset.j;
+    if (!isPresenter()) { finish(j); if (onAnswer) onAnswer(j === q.answer); return; }
+    picked = j;                                  /* presenter: record the room's pick only */
+    el.querySelectorAll(".opt").forEach(o => { o.classList.toggle("picked", o === b); o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+  }));
+  reveal.addEventListener("click", () => finish(picked));
+}
+
+/* ---------- step-through player ----------
+   Replays a walkthrough recorded by demos.py at build time. Each step: the protocol line it
+   is on (l), a narration (say), and what each party knows (frames: [title, [[name, value]]]). */
+const ICON = {
+  first: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg>',
+  back: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12 2v12L3 8z"/></svg>',
+  fwd: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l9-6z"/></svg>',
+  last: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg>',
+  play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z"/></svg>',
+  pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>'
+};
+function mountWalk(host, w) {
+  const steps = w.steps, last = steps.length - 1;
+  host.innerHTML = `<div class="tracer" tabindex="0" role="group" aria-label="Step-by-step: ${esc(w.title)}">
+    <div class="tr-head"><span class="tr-title">${esc(w.title)}</span><code>${esc(w.call)}</code></div>
+    <div class="tr-code">${w.lines.map((l, i) => `<div class="tr-line"><span class="ln">${i + 1}</span><span class="mk"></span><span>${esc(l)}</span></div>`).join("")}</div>
+    <div class="tr-say" aria-live="polite"><p class="tr-did"></p></div>
+    <div class="tr-state"></div>
+    <div class="tr-legend" aria-hidden="true"><span><i class="lg-next"></i>step happening now</span><span><i class="lg-chg"></i>just changed</span></div>
+    <div class="tr-timeline"><input type="range" min="0" max="${last}" value="0" aria-label="Step"><span class="tr-count"></span></div>
+    <div class="tr-controls">
+      <button class="btn" data-a="first" aria-label="Back to the start" title="Start (Home)">${ICON.first}</button>
+      <button class="btn" data-a="back" aria-label="Step back" title="Step back (←)">${ICON.back}</button>
+      <button class="btn primary play" data-a="play" title="Play or pause (Space)">${ICON.play}<span>Play</span></button>
+      <button class="btn" data-a="fwd" aria-label="Step forward" title="Step forward (→)">${ICON.fwd}</button>
+      <button class="btn" data-a="last" aria-label="Jump to the end" title="End (End)">${ICON.last}</button>
+      <label class="tr-speed">Speed <select><option value="4000">0.5×</option><option value="2600" selected>1×</option><option value="1300">2×</option><option value="650">4×</option></select></label>
+    </div>
+    <p class="tr-keys">Click the player, then Space plays or pauses, ← and → step, Home and End jump.</p>
+  </div>`;
+  const root = host.querySelector(".tracer"), state = root.querySelector(".tr-state");
+  const didEl = root.querySelector(".tr-did"), say = root.querySelector(".tr-say");
+  const slider = root.querySelector("input[type=range]"), count = root.querySelector(".tr-count"), speed = root.querySelector("select");
+  const playBtn = root.querySelector("[data-a=play]"), lineEls = [...root.querySelectorAll(".tr-line")];
+  let at = 0, timer = null;
+  function paint() {
+    const s = steps[at], p = steps[at - 1];
+    lineEls.forEach(el => el.classList.remove("ran", "next"));
+    if (p && p.l !== s.l && lineEls[p.l - 1]) lineEls[p.l - 1].classList.add("ran");
+    if (lineEls[s.l - 1]) lineEls[s.l - 1].classList.add("next");
+    state.innerHTML = s.frames.map(([title, vars], fi) => {
+      const before = p ? Object.fromEntries(p.frames[fi][1]) : {};
+      const rows = vars.length ? vars.map(([n, v]) => `<div class="tr-var"><span class="tr-name">${esc(n)}</span><div class="tr-val"><span class="txt${p && before[n] !== v ? " chg" : ""}">${esc(v)}</span></div></div>`).join("")
+                               : '<p class="tr-empty">Nothing yet.</p>';
+      return `<div class="tr-frame"><div class="tr-fn">${esc(title)}</div>${rows}</div>`;
+    }).join("");
+    didEl.innerHTML = `<span class="tr-ln">Step ${s.l}:</span> ${esc(s.say)}`;
+    slider.value = at;
+    count.textContent = `Step ${at + 1} of ${last + 1}`;
+    root.querySelector("[data-a=first]").disabled = root.querySelector("[data-a=back]").disabled = at === 0;
+    root.querySelector("[data-a=last]").disabled = root.querySelector("[data-a=fwd]").disabled = at === last;
+  }
+  function setPlaying(on) {
+    clearInterval(timer); timer = null;
+    if (on) {
+      if (at === last) { at = 0; paint(); }
+      timer = setInterval(() => {
+        if (!root.isConnected) { clearInterval(timer); return; }
+        if (at >= last) { setPlaying(false); return; }
+        at++; paint();
+        if (at >= last) setPlaying(false);
+      }, +speed.value);
+    }
+    playBtn.innerHTML = (on ? ICON.pause : ICON.play) + `<span>${on ? "Pause" : at === last ? "Replay" : "Play"}</span>`;
+    playBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    say.setAttribute("aria-live", on ? "off" : "polite");
+  }
+  const go = i => { at = Math.max(0, Math.min(last, i)); paint(); if (!timer) setPlaying(false); };
+  const act = a => {
+    if (a === "play") { setPlaying(!timer); return; }
+    setPlaying(false);
+    go({ first: 0, back: at - 1, fwd: at + 1, last }[a]);
+  };
+  root.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => act(b.dataset.a)));
+  slider.addEventListener("input", () => { setPlaying(false); go(+slider.value); });
+  speed.addEventListener("change", () => { if (timer) setPlaying(true); });
+  root.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target, k = e.key;
+    if (t.tagName === "SELECT") return;
+    if (t.tagName === "INPUT" && k.startsWith("Arrow")) { e.stopPropagation(); return; }
+    if (t.tagName === "BUTTON" && (k === " " || k === "Enter")) { e.stopPropagation(); return; }
+    const map = { " ": "play", ArrowRight: "fwd", ArrowLeft: "back", Home: "first", End: "last" };
+    if (!map[k]) return;
+    e.preventDefault(); e.stopPropagation();   /* keep presenter-mode stepping out of it */
+    act(map[k]);
+  });
+  setPlaying(false); paint();
+  return { pause: () => { if (timer) setPlaying(false); }, steps: () => last + 1, go, at: () => at, text: () => didEl.textContent };
+}
+
+/* ---------- demo: BLP / Biba checker ---------- */
+const catNames = mask => { const n = D.cats.filter((c, i) => mask & (1 << i)); return "{" + n.join(", ") + "}"; };
+function blpAllowed(op, sl, sc, ol, oc) {          /* decision from the table built in Python */
+  const idx = ((((op === "read" ? 0 : 1) * 4 + sl) * 8 + sc) * 4 + ol) * 8 + oc;
+  return D.blpTable[idx] === "1";
+}
+function bibaAllowed(op, sl, ol) { return D.bibaTable[((op === "read" ? 0 : 1) * 4 + sl) * 4 + ol] === "1"; }
+function acExplain(model, op, sl, sc, ol, oc) {
+  /* words for the rule that decided it; the verdict itself comes from the Python table */
+  const mark = ok => ok ? '<span class="yes">holds</span>' : '<span class="noo">fails</span>';
+  if (model === "Biba") {
+    const L = D.bibaLevels;
+    if (op === "read") return { rule: "Biba read rule (no read down): s reads o iff i(s) <= i(o)", parts: [`i(s) = ${L[sl]} <= i(o) = ${L[ol]}: ${mark(sl <= ol)}`] };
+    return { rule: "Biba write rule (no write up): s writes o iff i(o) <= i(s)", parts: [`i(o) = ${L[ol]} <= i(s) = ${L[sl]}: ${mark(ol <= sl)}`] };
+  }
+  const L = D.levels;
+  if (op === "read") return { rule: "Simple security property (no read up): the subject must dominate the object", parts: [
+    `level: L(o) = ${L[ol]} <= L(s) = ${L[sl]}: ${mark(ol <= sl)}`,
+    `categories: ${catNames(oc)} is a subset of ${catNames(sc)}: ${mark((oc & ~sc) === 0)}`] };
+  return { rule: "*-property (no write down): the object must dominate the subject", parts: [
+    `level: L(s) = ${L[sl]} <= L(o) = ${L[ol]}: ${mark(sl <= ol)}`,
+    `categories: ${catNames(sc)} is a subset of ${catNames(oc)}: ${mark((sc & ~oc) === 0)}`] };
+}
+function acDescribe(x) {
+  const L = x.model === "BLP" ? D.levels : D.bibaLevels;
+  const cs = m => x.model === "BLP" ? " " + catNames(m) : "";
+  return `${x.model}: a subject at ${L[x.sl]}${cs(x.sc)} wants to ${x.op.toUpperCase()} an object at ${L[x.ol]}${cs(x.oc)}.`;
+}
+function verdictHTML(allowed, expl, pickedAllowed) {
+  const lead = pickedAllowed === undefined ? "" : pickedAllowed === allowed ? "Correct. " : "Not quite. ";
+  return `<div class="verdict" role="status"><p><b class="${allowed ? "ok" : "no"}">${lead}${allowed ? "Allowed" : "Denied"}</b></p><p>${esc(expl.rule)}</p>${expl.parts.map(p => `<p class="rule">${p}</p>`).join("")}</div>`;
+}
+function predictor(host, getCase, onResult) {
+  /* "Allowed / Denied" prediction buttons. Student mode: answer shows at once. Presenter mode: pick, then Reveal. */
+  host.innerHTML = `<div class="row" role="group" aria-label="Your prediction"><button class="btn" data-p="1">Allowed</button><button class="btn" data-p="0">Denied</button><button class="btn btn-sm" data-rv>Reveal</button></div><div class="out" aria-live="polite"></div>`;
+  let pick;
+  const out = host.querySelector(".out");
+  const show = () => {
+    const c = getCase();
+    out.innerHTML = verdictHTML(c.allowed, c.expl, pick);
+    host.querySelectorAll("[data-p]").forEach(b => b.disabled = true);
+    host.querySelector("[data-rv]").hidden = true;
+    if (onResult && pick !== undefined && !isPresenter()) onResult(pick === c.allowed);
+  };
+  host.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => {
+    pick = b.dataset.p === "1";
+    host.querySelectorAll("[data-p]").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+    if (!isPresenter()) show();
+  }));
+  host.querySelector("[data-rv]").addEventListener("click", show);
+}
+function demoBLP() {
+  const lv = (id, L) => `<select id="${id}">${L.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("")}</select>`;
+  const cats = p => D.cats.map((c, i) => `<label><input type="checkbox" id="${p}-c${i}"> ${esc(c)}</label>`).join("");
+  return `<div class="demo" id="demo-blp"><h3>Bell-LaPadula and Biba access checker</h3>
+    <p class="demo-intro">Set up a request, predict the outcome, then see the rule that decides it. Practice mode gives you ${D.acPractice.length} fixed scenarios to score yourself on.</p>
+    <div class="tabs" role="group" aria-label="Mode"><button class="btn btn-sm" data-tab="free" aria-pressed="true">Free play</button><button class="btn btn-sm" data-tab="prac" aria-pressed="false">Practice</button></div>
+    <div data-pane="free">
+      <div class="ctl-grid">
+        <div class="ctl"><span class="ctl-title">Model and operation</span>
+          <select id="ac-model" aria-label="Model"><option>BLP</option><option>Biba</option></select>
+          <select id="ac-op" aria-label="Operation"><option value="read">read</option><option value="write">write</option></select></div>
+        <div class="ctl"><span class="ctl-title">Subject (clearance)</span>${lv("ac-sl", D.levels)}<div data-cats>${cats("ac-s")}</div></div>
+        <div class="ctl"><span class="ctl-title">Object (classification)</span>${lv("ac-ol", D.levels)}<div data-cats>${cats("ac-o")}</div></div>
+      </div>
+      <p class="score-line" id="ac-desc"></p>
+      <div id="ac-pred"></div>
+    </div>
+    <div data-pane="prac" hidden><div class="scen" id="ac-scen"></div></div>
+  </div>`;
+}
+function wireBLP() {
+  const root = document.getElementById("demo-blp"); if (!root) return;
+  const $ = id => document.getElementById(id);
+  const mask = p => D.cats.reduce((m, c, i) => m | ($(`${p}-c${i}`).checked ? 1 << i : 0), 0);
+  const cur = () => ({ model: $("ac-model").value, op: $("ac-op").value, sl: +$("ac-sl").value, sc: mask("ac-s"), ol: +$("ac-ol").value, oc: mask("ac-o") });
+  const decide = x => x.model === "BLP" ? blpAllowed(x.op, x.sl, x.model === "BLP" ? x.sc : 0, x.ol, x.model === "BLP" ? x.oc : 0) : bibaAllowed(x.op, x.sl, x.ol);
+  const sync = () => {
+    const biba = $("ac-model").value === "Biba";
+    const L = biba ? D.bibaLevels : D.levels;
+    ["ac-sl", "ac-ol"].forEach(id => { const v = $(id).value; $(id).innerHTML = L.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join(""); $(id).value = v; });
+    root.querySelectorAll("[data-cats]").forEach(c => c.hidden = biba);
+    const x = cur(); if (biba) { x.sc = 0; x.oc = 0; }
+    $("ac-desc").textContent = acDescribe(x);
+    predictor($("ac-pred"), () => ({ allowed: decide(x), expl: acExplain(x.model, x.op, x.sl, x.sc, x.ol, x.oc) }));
+  };
+  root.querySelectorAll("select, input").forEach(el => el.addEventListener("change", sync));
+  sync();
+  /* practice */
+  let k = 0, score = store.get("acScore", {});
+  const scen = $("ac-scen");
+  const showScen = () => {
+    const x = D.acPractice[k];
+    const right = Object.values(score).filter(Boolean).length;
+    scen.innerHTML = `<span class="scen-count">Scenario ${k + 1} of ${D.acPractice.length}</span><p class="qtext">${esc(acDescribe(x))}</p><div id="ac-ppred"></div>
+      <div class="row"><button class="btn btn-sm" data-nav="-1" ${k === 0 ? "disabled" : ""}>Previous</button><button class="btn btn-sm" data-nav="1" ${k === D.acPractice.length - 1 ? "disabled" : ""}>Next scenario</button><span class="score-line">${right} of ${D.acPractice.length} right so far</span></div>`;
+    predictor($("ac-ppred"), () => ({ allowed: x.allowed, expl: acExplain(x.model, x.op, x.sl, x.sc, x.ol, x.oc) }),
+      ok => { if (!(k in score)) { score[k] = ok; store.set("acScore", score); } scen.querySelector(".score-line").textContent = `${Object.values(score).filter(Boolean).length} of ${D.acPractice.length} right so far`; });
+    scen.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => { k += +b.dataset.nav; showScen(); }));
+  };
+  showScen();
+  root.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+    root.querySelectorAll("[data-tab]").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+    root.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+  }));
+}
+
+/* ---------- demo: Chinese Wall ---------- */
+const CW_COI = Object.fromEntries(D.cwCompanies);
+function cwRead(history, cd) {
+  if (CW_COI[cd] === null) return [true, "sanitized"];
+  if (history.includes(cd)) return [true, "same-cd"];
+  if (history.every(h => CW_COI[h] === null || CW_COI[h] !== CW_COI[cd])) return [true, "new-coi"];
+  return [false, "conflict"];
+}
+function cwWrite(history, cd) {
+  const [ok] = cwRead(history, cd);
+  if (!ok) return [false, "cannot-read"];
+  if (CW_COI[cd] === null) { const others = history.filter(h => CW_COI[h] !== null); return [others.length === 0, others.length ? "leak-to-public" : "clean"]; }
+  const others = history.filter(h => CW_COI[h] !== null && h !== cd);
+  return others.length ? [false, "other-cd-read"] : [true, "only-this-cd"];
+}
+function cwRun(reqs) {
+  const history = [], out = [];
+  reqs.forEach(([op, cd]) => { const [ok, why] = (op === "read" ? cwRead : cwWrite)(history, cd); out.push(ok); if (ok && !history.includes(cd)) history.push(cd); });
+  return out;
+}
+const CW_WHY = {
+  "sanitized": "Sanitized (public) data can always be read.",
+  "same-cd": "CW-simple security: the subject has already accessed this company dataset.",
+  "new-coi": "CW-simple security: the subject has read nothing in this conflict-of-interest class yet.",
+  "conflict": "CW-simple security fails: the subject already read a competitor in the same conflict-of-interest class.",
+  "cannot-read": "CW-*-property rule 1 fails: the subject isn't even allowed to read this dataset.",
+  "other-cd-read": "CW-*-property fails: the subject can read unsanitized data from another company, which it could leak here.",
+  "only-this-cd": "CW-*-property holds: the only unsanitized data the subject has read is this company's own.",
+  "leak-to-public": "CW-*-property fails: writing unsanitized company data into the public dataset would leak it.",
+  "clean": "CW-*-property holds: the subject has read no unsanitized company data."
+};
+function demoCW() {
+  const classes = {};
+  D.cwCompanies.forEach(([n, c]) => { (classes[c || "Sanitized"] = classes[c || "Sanitized"] || []).push(n); });
+  return `<div class="demo" id="demo-cw"><h3>Chinese Wall simulator</h3>
+    <p class="demo-intro">You are an analyst. Each successful read or write adds that company to your history, and the wall closes around it. Banks and Oil companies are conflict-of-interest classes; "Public" holds sanitized data.</p>
+    <div class="tabs" role="group" aria-label="Mode"><button class="btn btn-sm" data-tab="free" aria-pressed="true">Simulator</button><button class="btn btn-sm" data-tab="prac" aria-pressed="false">Practice</button></div>
+    <div data-pane="free">
+      <div class="cw-board">${Object.entries(classes).map(([c, list]) => `<div class="cw-class"><span class="ctl-title">${esc(c === "Sanitized" ? "Sanitized data" : c + " (COI class)")}</span>
+        ${list.map(n => `<div class="cw-co" data-co="${esc(n)}"><span class="name">${esc(n)}</span><button class="btn btn-sm" data-op="read">Read</button><button class="btn btn-sm" data-op="write">Write</button></div>`).join("")}</div>`).join("")}</div>
+      <div class="row"><span class="score-line" id="cw-hist"></span><button class="btn btn-sm" id="cw-reset">Reset history</button></div>
+      <ol class="cw-log" id="cw-log" aria-live="polite"></ol>
+    </div>
+    <div data-pane="prac" hidden><div class="scen" id="cw-scen"></div></div>
+  </div>`;
+}
+function wireCW() {
+  const root = document.getElementById("demo-cw"); if (!root) return;
+  let history = [];
+  const log = document.getElementById("cw-log");
+  const paintHist = () => {
+    document.getElementById("cw-hist").textContent = history.length ? "History (datasets accessed): " + history.join(", ") : "History: nothing accessed yet.";
+    root.querySelectorAll(".cw-co").forEach(r => r.classList.toggle("seen", history.includes(r.dataset.co)));
+  };
+  root.querySelectorAll(".cw-co [data-op]").forEach(b => b.addEventListener("click", () => {
+    const cd = b.closest(".cw-co").dataset.co, op = b.dataset.op;
+    const [ok, why] = (op === "read" ? cwRead : cwWrite)(history, cd);
+    if (ok && !history.includes(cd)) history.push(cd);
+    const li = document.createElement("li");
+    li.innerHTML = `<b class="${ok ? "yes" : "noo"}">${ok ? "Allowed" : "Denied"}</b>: ${op} ${esc(cd)}. ${esc(CW_WHY[why])}`;
+    log.prepend(li);
+    paintHist();
+  }));
+  document.getElementById("cw-reset").addEventListener("click", () => { history = []; log.innerHTML = ""; paintHist(); });
+  paintHist();
+  let k = 0, score = store.get("cwScore", {});
+  const scen = document.getElementById("cw-scen");
+  const showScen = () => {
+    const x = D.cwPractice[k];
+    const right = Object.values(score).filter(Boolean).length;
+    scen.innerHTML = `<span class="scen-count">Scenario ${k + 1} of ${D.cwPractice.length}</span>
+      <p class="qtext">The analyst has already read: ${x.history.length ? esc(x.history.join(", ")) : "nothing"}. Now she asks to ${x.op.toUpperCase()} ${esc(x.cd)}.</p><div id="cw-ppred"></div>
+      <div class="row"><button class="btn btn-sm" data-nav="-1" ${k === 0 ? "disabled" : ""}>Previous</button><button class="btn btn-sm" data-nav="1" ${k === D.cwPractice.length - 1 ? "disabled" : ""}>Next scenario</button><span class="score-line">${right} of ${D.cwPractice.length} right so far</span></div>`;
+    predictor(document.getElementById("cw-ppred"), () => ({ allowed: x.allowed, expl: { rule: CW_WHY[x.why], parts: [] } }),
+      ok => { if (!(k in score)) { score[k] = ok; store.set("cwScore", score); } scen.querySelector(".score-line").textContent = `${Object.values(score).filter(Boolean).length} of ${D.cwPractice.length} right so far`; });
+    scen.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => { k += +b.dataset.nav; showScen(); }));
+  };
+  showScen();
+  root.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+    root.querySelectorAll("[data-tab]").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+    root.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+  }));
+}
+
+/* ---------- demo: block cipher modes ---------- */
+const PALETTE = ["#1B2A4A", "#F2C14E", "#E4572E", "#4FB0C6"];
+function drawBlocks(canvas, blocks, width, outline) {
+  const perRow = width / 4, rows = blocks.length / perRow, s = 10;
+  canvas.width = width * s; canvas.height = rows * s;
+  const g = canvas.getContext("2d");
+  blocks.forEach((b, i) => {
+    const r = Math.floor(i / perRow), c0 = (i % perRow) * 4;
+    [6, 4, 2, 0].forEach((sh, k) => { g.fillStyle = PALETTE[(b >> sh) & 3]; g.fillRect((c0 + k) * s, r * s, s, s); });
+  });
+  (outline || []).forEach(i => {
+    const r = Math.floor(i / perRow), c0 = (i % perRow) * 4;
+    g.strokeStyle = "#FF2D55"; g.lineWidth = 3; g.strokeRect(c0 * s + 1.5, r * s + 1.5, 4 * s - 3, s - 3);
+  });
+}
+function demoModes() {
+  const m = D.modes;
+  const pic = (id, label, note) => `<div class="pic"><canvas id="${id}" role="img" aria-label="${esc(label)}"></canvas><span>${esc(label)}</span><small>${esc(note)}</small></div>`;
+  return `<div class="demo" id="demo-modes"><h3>ECB vs CBC vs CTR on a small picture</h3>
+    <p class="demo-intro">A toy 8-bit block cipher (a keyed permutation) encrypts a 16 x 12 picture, four 2-bit pixels per block. The plaintext has only ${m.distinct_plain} different blocks. Count what survives encryption.</p>
+    <div class="pics">${pic("pm-plain", "Plaintext", m.distinct_plain + " distinct blocks")}${pic("pm-ECB", "ECB", m.distinct.ECB + " distinct blocks: the face shows through")}${pic("pm-CBC", "CBC", m.distinct.CBC + " distinct blocks")}${pic("pm-CTR", "CTR", m.distinct.CTR + " distinct blocks")}</div>
+    <label class="row"><input type="checkbox" id="pm-flip"> Flip one bit of ciphertext block ${m.corrupt_block} in transit, then decrypt each mode</label>
+    <div class="pics" id="pm-dec" hidden>${pic("pd-ECB", "ECB decrypted", m.affected.ECB.length + " block wrong")}${pic("pd-CBC", "CBC decrypted", m.affected.CBC.length + " blocks wrong: block i and i+1")}${pic("pd-CTR", "CTR decrypted", m.affected.CTR.length + " block wrong (one bit)")}</div>
+    <div class="quiz-list">${D.modesPractice.map((q, i) => quizHTML(q, i + 1, "Check yourself " + (i + 1))).join("")}</div>
+  </div>`;
+}
+function wireModes() {
+  const root = document.getElementById("demo-modes"); if (!root) return;
+  const m = D.modes;
+  drawBlocks(document.getElementById("pm-plain"), m.plain, m.width);
+  ["ECB", "CBC", "CTR"].forEach(k => { drawBlocks(document.getElementById("pm-" + k), m.ct[k], m.width); drawBlocks(document.getElementById("pd-" + k), m.bad[k], m.width, m.affected[k]); });
+  document.getElementById("pm-flip").addEventListener("change", e => { document.getElementById("pm-dec").hidden = !e.target.checked; });
+  root.querySelectorAll(".quiz").forEach((el, i) => wireQuiz(el, D.modesPractice[i]));
+}
+
+/* ---------- demo: DES S-box ---------- */
+function sboxLookup(bits) { const r = parseInt(bits[0] + bits[5], 2), c = parseInt(bits.slice(1, 5), 2); return [r, c, D.s1[r][c]]; }
+function demoSbox() {
+  return `<div class="demo" id="demo-sbox"><h3>DES S-box S1 lookup</h3>
+    <p class="demo-intro">Six bits in, four bits out. Bits 1 and 6 pick the row; bits 2 to 5 pick the column. Work each one out before you check.</p>
+    <div class="table-wrap sbox-wrap"><table id="s1"><thead><tr><th>S1</th>${D.s1[0].map((_, c) => `<th>${c}</th>`).join("")}</tr></thead>
+      <tbody>${D.s1.map((row, r) => `<tr><th>${r}</th>${row.map((v, c) => `<td data-rc="${r}-${c}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="scen" id="sb-scen"></div>
+  </div>`;
+}
+function wireSbox() {
+  const root = document.getElementById("demo-sbox"); if (!root) return;
+  let k = 0;
+  const scen = document.getElementById("sb-scen");
+  const hit = (r, c) => root.querySelectorAll("td[data-rc]").forEach(td => td.classList.toggle("hit", td.dataset.rc === `${r}-${c}`));
+  const show = () => {
+    const x = D.sboxPractice[k];
+    hit(-1, -1);
+    scen.innerHTML = `<span class="scen-count">Input ${k + 1} of ${D.sboxPractice.length}</span>
+      <p class="qtext">B = <code>${x.b}</code>. Which row, which column, and what output (decimal)?</p>
+      <div class="row"><label class="fieldcheck">row <input class="num" inputmode="numeric" data-f="row" aria-label="row"></label><label class="fieldcheck">column <input class="num" inputmode="numeric" data-f="col" aria-label="column"></label><label class="fieldcheck">output <input class="num" inputmode="numeric" data-f="out" aria-label="output"></label></div>
+      <div class="row"><button class="btn primary btn-sm" data-check>Check</button><button class="btn btn-sm" data-show>Show working</button><button class="btn btn-sm" data-nav="-1" ${k === 0 ? "disabled" : ""}>Previous</button><button class="btn btn-sm" data-nav="1" ${k === D.sboxPractice.length - 1 ? "disabled" : ""}>Next input</button></div>
+      <div class="out" aria-live="polite"></div>`;
+    const out = scen.querySelector(".out");
+    scen.querySelector("[data-check]").addEventListener("click", () => {
+      const got = f => scen.querySelector(`[data-f=${f}]`).value.trim();
+      const res = [["row", x.row], ["col", x.col], ["out", x.out]].map(([f, v]) => [f, got(f) !== "" && +got(f) === v]);
+      out.innerHTML = `<div class="verdict">${res.map(([f, ok]) => `<p><b class="${ok ? "ok" : "no"}">${ok ? "✓" : "✗"}</b> ${f === "col" ? "column" : f === "out" ? "output" : "row"}</p>`).join("")}</div>`;
+    });
+    scen.querySelector("[data-show]").addEventListener("click", () => {
+      const [r, c, v] = sboxLookup(x.b);
+      hit(r, c);
+      out.innerHTML = `<pre class="work">b1 b6 = ${x.b[0]}${x.b[5]} -> row ${r}\nb2..b5 = ${x.b.slice(1, 5)} -> column ${c}\nS1[${r}][${c}] = ${v} = ${x.bits}</pre>`;
+    });
+    scen.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => { k += +b.dataset.nav; show(); }));
+  };
+  show();
+}
+
+/* ---------- demo: hash / MAC / signature sorter ---------- */
+const SORT_OPTS = ["Hash", "MAC", "Signature"];
+function sorterQuiz(x) { return { q: x.text, options: ["Keyless hash", "MAC (shared secret key)", "Digital signature (private key)"], answer: SORT_OPTS.indexOf(x.answer), why: x.why }; }
+function demoSorter() {
+  return `<div class="demo" id="demo-sorter"><h3>Hash, MAC or digital signature?</h3>
+    <p class="demo-intro">For each situation, pick the tool that is being used or that is needed. Ask yourself: is there a key, who holds it, and could the receiver have made the value?</p>
+    <div class="quiz-list">${D.sorter.map((x, i) => quizHTML(sorterQuiz(x), i + 1, "Case " + (i + 1))).join("")}</div>
+  </div>`;
+}
+function wireSorter() { const r = document.getElementById("demo-sorter"); if (r) r.querySelectorAll(".quiz").forEach((el, i) => wireQuiz(el, sorterQuiz(D.sorter[i]))); }
+
+/* ---------- demo: Diffie-Hellman and RSA calculators ---------- */
+function modpow(b, e, m) {
+  b = BigInt(b) % BigInt(m); e = BigInt(e); m = BigInt(m);
+  let r = 1n; if (m === 1n) return 0n;
+  while (e > 0n) { if (e & 1n) r = r * b % m; e >>= 1n; b = b * b % m; }
+  return r;
+}
+function egcd(a, b) { a = BigInt(a); b = BigInt(b); let [x0, x1, y0, y1] = [1n, 0n, 0n, 1n]; while (b) { const q = a / b; [a, b] = [b, a % b]; [x0, x1] = [x1, x0 - q * x1]; [y0, y1] = [y1, y0 - q * y1]; } return [a, x0, y0]; }
+function modinv(e, m) { const [g, x] = egcd(e, m); if (g !== 1n) return null; return ((x % BigInt(m)) + BigInt(m)) % BigInt(m); }
+function isPrime(n) { n = Number(n); if (!Number.isInteger(n) || n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; }
+function calcTask(kind, tasks, fields, describe, working) {
+  /* tasks come from Python; the student fills the fields, the page compares */
+  return `<div class="scen" data-kind="${kind}"></div>`;
+}
+function wireTasks(root, tasks, fields, describe, working, key) {
+  let k = 0;
+  const scen = root.querySelector(".scen");
+  const done = store.get(key, {});
+  const show = () => {
+    const x = tasks[k];
+    scen.innerHTML = `<span class="scen-count">Task ${k + 1} of ${tasks.length}${done[k] ? " · solved" : ""}</span><p class="qtext">${describe(x)}</p>
+      <div class="row">${fields.map(([f, label]) => `<label class="fieldcheck">${esc(label)} <input class="num" inputmode="numeric" data-f="${f}" aria-label="${esc(label)}"><span class="m" data-m="${f}"></span></label>`).join("")}</div>
+      <div class="row"><button class="btn primary btn-sm" data-check>Check</button><button class="btn btn-sm" data-show>Show working</button><button class="btn btn-sm" data-nav="-1" ${k === 0 ? "disabled" : ""}>Previous</button><button class="btn btn-sm" data-nav="1" ${k === tasks.length - 1 ? "disabled" : ""}>Next task</button></div>
+      <div class="out" aria-live="polite"></div>`;
+    const out = scen.querySelector(".out");
+    scen.querySelector("[data-check]").addEventListener("click", () => {
+      let all = true;
+      fields.forEach(([f]) => {
+        const v = scen.querySelector(`[data-f=${f}]`).value.trim(), ok = v !== "" && /^-?\d+$/.test(v) && BigInt(v) === BigInt(x[f]);
+        all = all && ok;
+        const m = scen.querySelector(`[data-m=${f}]`); m.textContent = ok ? "✓" : "✗"; m.className = "m " + (ok ? "yes" : "noo");
+      });
+      out.innerHTML = `<div class="verdict"><p><b class="${all ? "ok" : "no"}">${all ? "All correct." : "Some values are off. Check the ✗ fields."}</b></p></div>`;
+      if (all && !done[k]) { done[k] = 1; store.set(key, done); }
+    });
+    scen.querySelector("[data-show]").addEventListener("click", () => { out.innerHTML = `<pre class="work">${esc(working(x))}</pre>`; });
+    scen.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => { k += +b.dataset.nav; show(); }));
+  };
+  show();
+}
+function demoDH() {
+  return `<div class="demo" id="demo-dh"><h3>Toy Diffie-Hellman: you do the arithmetic</h3>
+    <p class="demo-intro">Small numbers, so you can work them out by hand as you would on the exam. Tip: reduce mod p after every multiplication.</p>
+    <div class="scen"></div>
+    <details><summary>Try your own numbers</summary>
+      <div class="row" style="margin-top:10px">${["p", "g", "a", "b"].map((f, i) => `<label class="fieldcheck">${f} <input class="num" inputmode="numeric" id="dh-${f}" value="${[23, 5, 6, 15][i]}"></label>`).join("")}<button class="btn btn-sm" id="dh-go">Compute</button></div>
+      <pre class="work" id="dh-out" aria-live="polite"></pre></details>
+  </div>`;
+}
+function dhWorking(x) {
+  return `A = g^a mod p = ${x.g}^${x.a} mod ${x.p} = ${x.A}\nB = g^b mod p = ${x.g}^${x.b} mod ${x.p} = ${x.B}\nAlice: K = B^a mod p = ${x.B}^${x.a} mod ${x.p} = ${x.K}\nBob:   K = A^b mod p = ${x.A}^${x.b} mod ${x.p} = ${x.K}`;
+}
+function wireDH() {
+  const root = document.getElementById("demo-dh"); if (!root) return;
+  wireTasks(root, D.dhTasks, [["A", "A ="], ["B", "B ="], ["K", "shared K ="]],
+    x => `Public p = ${x.p}, g = ${x.g}. Alice's secret a = ${x.a}, Bob's secret b = ${x.b}. Find A, B and the shared key K.`, dhWorking, "dhDone");
+  document.getElementById("dh-go").addEventListener("click", () => {
+    const v = f => document.getElementById("dh-" + f).value.trim(), out = document.getElementById("dh-out");
+    if (!["p", "g", "a", "b"].every(f => /^\d{1,7}$/.test(v(f)))) { out.textContent = "Use whole numbers up to 7 digits."; return; }
+    const [p, g, a, b] = ["p", "g", "a", "b"].map(v);
+    if (!isPrime(p)) { out.textContent = `${p} is not prime. Diffie-Hellman needs a prime p.`; return; }
+    const A = modpow(g, a, p), B = modpow(g, b, p);
+    out.textContent = dhWorking({ p, g, a, b, A, B, K: modpow(B, a, p) }) + (modpow(B, a, p) === modpow(A, b, p) ? "\nBoth sides agree." : "");
+  });
+}
+function demoRSA() {
+  return `<div class="demo" id="demo-rsa"><h3>Toy RSA: keys, encryption, decryption</h3>
+    <p class="demo-intro">Find n, phi(n), the private exponent d, and the ciphertext C = M^e mod n. Task 1 is the slide's own example.</p>
+    <div class="scen"></div>
+    <details><summary>Try your own numbers</summary>
+      <div class="row" style="margin-top:10px">${["p", "q", "e", "m"].map((f, i) => `<label class="fieldcheck">${f === "m" ? "M" : f} <input class="num" inputmode="numeric" id="rsa-${f}" value="${[11, 3, 3, 7][i]}"></label>`).join("")}<button class="btn btn-sm" id="rsa-go">Compute</button></div>
+      <pre class="work" id="rsa-out" aria-live="polite"></pre></details>
+  </div>`;
+}
+function rsaWorking(x) {
+  return `n = p*q = ${x.p}*${x.q} = ${x.n}\nphi(n) = (p-1)(q-1) = ${x.p - 1}*${x.q - 1} = ${x.phi}\nd: e*d = 1 (mod phi)  ->  ${x.e}*${x.d} = ${BigInt(x.e) * BigInt(x.d)} = 1 (mod ${x.phi})  ->  d = ${x.d}\nC = M^e mod n = ${x.m}^${x.e} mod ${x.n} = ${x.c}\ncheck: C^d mod n = ${x.c}^${x.d} mod ${x.n} = ${modpow(x.c, x.d, x.n)}`;
+}
+function wireRSA() {
+  const root = document.getElementById("demo-rsa"); if (!root) return;
+  wireTasks(root, D.rsaTasks, [["n", "n ="], ["phi", "phi(n) ="], ["d", "d ="], ["c", "C ="]],
+    x => `p = ${x.p}, q = ${x.q}, e = ${x.e}. Encrypt the message M = ${x.m}.`, rsaWorking, "rsaDone");
+  document.getElementById("rsa-go").addEventListener("click", () => {
+    const v = f => document.getElementById("rsa-" + f).value.trim(), out = document.getElementById("rsa-out");
+    if (!["p", "q", "e", "m"].every(f => /^\d{1,6}$/.test(v(f)))) { out.textContent = "Use whole numbers up to 6 digits."; return; }
+    const [p, q, e, m] = ["p", "q", "e", "m"].map(f => +v(f));
+    if (!isPrime(p) || !isPrime(q) || p === q) { out.textContent = "p and q must be two different primes."; return; }
+    const n = p * q, phi = (p - 1) * (q - 1);
+    if (!(e > 1 && e < phi) || egcd(e, phi)[0] !== 1n) { out.textContent = `e must satisfy 1 < e < ${phi} and gcd(e, ${phi}) = 1. gcd(${e}, ${phi}) = ${egcd(e, phi)[0]}.`; return; }
+    if (m >= n) { out.textContent = `M must be smaller than n = ${n}.`; return; }
+    const d = modinv(e, phi);
+    out.textContent = rsaWorking({ p, q, e, m, n, phi, d, c: modpow(m, e, n) });
+  });
+}
+
+const DEMOS = {
+  blp: [demoBLP, wireBLP], cw: [demoCW, wireCW], modes: [demoModes, wireModes], sbox: [demoSbox, wireSbox],
+  sorter: [demoSorter, wireSorter], dhcalc: [demoDH, wireDH], rsacalc: [demoRSA, wireRSA]
+};
+
+/* ---------- views ---------- */
+function daysLeft() { const now = new Date(); now.setHours(0, 0, 0, 0); return Math.round((EXAM_DATE - now) / 86400000); }
+function renderHome() {
+  const d = daysLeft();
+  const when = d > 1 ? `${d} days to go` : d === 1 ? "Tomorrow" : d === 0 ? "Today" : "Exam date has passed";
+  const plan = [
+    ["0:00", "How the exam works", "home", "45 questions in 120 minutes is under 2 minutes 40 seconds each. Show the timing rule and the 'which is NOT' habit."],
+    ["0:10", "Security basics", "basics", "Do the threat-category and principle questions with the room; they're quick marks."],
+    ["0:30", "Access control and policies", "access", "Run 6 BLP/Biba practice scenarios live, then one Chinese Wall story in the simulator."],
+    ["1:00", "Symmetric crypto", "symmetric", "Flip the ECB/CBC/CTR bit in the modes demo; do one S-box lookup on the board."],
+    ["1:30", "Break", null, ""],
+    ["1:40", "Hashes and MACs", "hashmac", "Sort the 10 cases together: key or no key, and who holds it."],
+    ["1:55", "Public key, signatures, PKI", "pubkey", "Step through DH and RSA signing, then have everyone do DH task 2 by hand."],
+    ["2:30", "Program security and malware", "program", "Virus vs worm, storage vs timing channel, TOCTTOU: the definitions that get tested."],
+    ["2:50", "OS security", "os", "Separation orderings and the six protection levels."],
+    ["3:00", "Network security", "network", "Link vs end-to-end table, SSL handshake, IPsec AH vs ESP, IKE with DH."],
+    ["3:30", "Mock race and questions", "mock", "15 minutes on the first 8 mock questions, then go over the misses."],
+  ];
+  const weights = Object.entries(DATA.mockPlan);
+  return `
+  <header class="hero">
+    <h1>45 questions. <span class="hl">120 minutes.</span> Every lecture.</h1>
+    <span class="chip">${esc(when)}</span>
+    <p class="lede">A crash course for the CPS633 Computer Security final: short notes on every lecture, a bank of ${Object.keys(QBANK).length} exam-style multiple-choice questions, interactive demos for the models and the maths, and a timed 45-question mock.</p>
+  </header>
+
+  <div class="facts" role="list">
+    <div class="fact" role="listitem"><b>Dec 13</b><span>Sunday, start time: check D2L</span></div>
+    <div class="fact" role="listitem"><b>TRS1067</b><span>all sections</span></div>
+    <div class="fact" role="listitem"><b>120 min</b><span>45 multiple-choice questions on 11 pages</span></div>
+    <div class="fact" role="listitem"><b>Nothing</b><span>closed book, no devices, no calculator, no documents</span></div>
+  </div>
+
+  <section class="block">
+    <h2>How the exam is marked</h2>
+    <ul class="rules">
+      <li>45 multiple-choice questions covering <strong>all</strong> the lectures, worth 50% of the course grade (labs 25%, midterm 25%).</li>
+      <li>To pass the course you need at least 50% on the labs <em>and</em> 50% on the weighted average of the midterm and final.</li>
+      <li>The exam information says nothing about marks per question or penalties for wrong answers. Check D2L; if there is no penalty, never leave a question blank.</li>
+      <li>No calculator: any RSA, Diffie-Hellman or risk arithmetic will use small numbers. Practise reducing mod n by hand on the public-key page.</li>
+      <li>No electronic devices on your desk or person, watches included (course outline). Bring a pen and pencil.</li>
+      <li>The course files contain no sample or past exam, so every question here is new, written to match the emphasis list below and the slides' own wording. Your official sources are the lecture slides on D2L.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>What the exam emphasises</h2>
+    <p class="source-note">The exam information lists these areas. Each topic page covers one group of them; the mock exam draws questions in roughly these proportions.</p>
+    <div class="areas">${DATA.topics.map(t => { const [r, , n] = topicProgress(t); return `<a class="area" href="#${t.id}"><b>${esc(t.title)}</b><span>${esc(t.exam.replace(/^Exam list: /, ""))}</span><span class="prog">${esc(t.week)} · ${DATA.mockPlan[t.id]} of ${MOCK_N} mock questions · ${r}/${n} answered correctly</span></a>`; }).join("")}</div>
+  </section>
+
+  <section class="block">
+    <h2>Running the session</h2>
+    <p class="source-note">About three and a half hours. Turn on <strong>Presenter mode</strong> (sidebar, or press P) before you project. Text gets bigger, a click on an answer only marks the room's pick until you press Reveal, and ↓ / ↑ (or J / K) step through notes, demos and questions.</p>
+    <ol class="steps">
+      <li>Three minutes on the notes: the definitions and the trap callouts.</li>
+      <li>Put two or three questions on screen; the room commits (hands up for A, B, C, D), then reveal.</li>
+      <li>Use the demo for that topic live, predicting before each reveal.</li>
+      <li>Students finish the page's questions on their own laptops or phones; progress saves in their browser.</li>
+    </ol>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Start</th><th>Block</th><th>Teaching note</th></tr></thead>
+      <tbody>${plan.map(([t, name, id, note]) => `<tr><td class="t">${t}</td><td>${id ? `<a href="#${id}">${esc(name)}</a>` : `<strong>${esc(name)}</strong>`}</td><td>${esc(note)}</td></tr>`).join("")}</tbody>
+    </table></div>
+  </section>
+
+  <section class="block">
+    <h2>Exam-day checklist</h2>
+    <ul class="rules">
+      <li>Confirm the start time and seat on D2L the day before; the room is TRS1067 for every section.</li>
+      <li>Student ID, pens and pencils. No phone, smartwatch or calculator on you.</li>
+      <li>Pace: about 2 minutes 40 seconds per question. Mark anything slow and come back; 11 pages means about 4 questions a page.</li>
+      <li>Read "NOT" and "EXCEPT" twice. Several questions here are written that way on purpose.</li>
+      <li>For key questions, say it out loud in your head: secrecy uses the receiver's public key, a signature uses the sender's private key.</li>
+      <li>For BLP and Biba, write the slogans in the margin first: BLP read down / write up; Biba read up / write down.</li>
+      <li>For arithmetic, reduce mod n after every multiplication so the numbers stay small.</li>
+    </ul>
+  </section>`;
+}
+
+function renderTopic(t) {
+  const [r, answered, n] = topicProgress(t);
+  return `
+  <header class="page-head">
+    <h1>${esc(t.title)}</h1>
+    <span class="chip">${esc(t.week)} · ${esc(t.exam)}</span>
+    <p class="lede">${esc(t.summary)}</p>
+    <p class="presenter-hint">Presenter mode: ↓ / J moves to the next item, ↑ / K goes back, P turns presenter mode off. Clicking an answer only marks the room's pick.</p>
+  </header>
+  <section class="block"><h2>Notes</h2><div class="notes">${t.notes}</div></section>
+  ${t.demos.length ? `<section class="block"><h2>Try it</h2>${t.demos.map(d => DEMOS[d][0]()).join("")}</section>` : ""}
+  <section class="block"><h2>Exam-style questions <span class="eyebrow" style="margin-left:6px">${r}/${n} right first time</span></h2>
+    <div class="q-tools"><button class="btn btn-sm" id="q-reset">Clear my answers on this page</button><span class="source-note">${answered} of ${n} attempted. Only your first answer to each question counts.</span></div>
+    <div class="quiz-list">${t.quizzes.map((q, i) => quizHTML(q, i + 1)).join("")}</div></section>
+  ${pager(t.id)}`;
+}
+function pager(id) {
+  const i = ORDER.indexOf(id);
+  const title = v => v === "home" ? "Overview" : v === "mock" ? "Mock exam" : TOPIC[v].nav;
+  const prev = i > 0 ? `<a href="#${ORDER[i - 1]}">← ${esc(title(ORDER[i - 1]))}</a>` : "<span></span>";
+  const next = i < ORDER.length - 1 ? `<a href="#${ORDER[i + 1]}">${esc(title(ORDER[i + 1]))} →</a>` : "<span></span>";
+  return `<nav class="pager" aria-label="Topic navigation">${prev}${next}</nav>`;
+}
+
+/* ---------- mock exam ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function drawMock(previous) {
+  /* per-topic counts from the exam-info weighting; prefer questions not in the previous mock */
+  const prev = new Set(previous || []);
+  const ids = [];
+  Object.entries(DATA.mockPlan).forEach(([tid, n]) => {
+    const pool = TOPIC[tid].quizzes.map(q => q.id);
+    const fresh = shuffle(pool.filter(i => !prev.has(i))), old = shuffle(pool.filter(i => prev.has(i)));
+    ids.push(...fresh.concat(old).slice(0, n));
+  });
+  return shuffle(ids);
+}
+let mock = store.get("mock", null);
+if (!mock || !Array.isArray(mock.ids) || mock.ids.length !== MOCK_N || !mock.ids.every(i => QBANK[i])) mock = { ids: drawMock([]), answers: {}, submitted: false, left: MOCK_SECS };
+let mockTimer = null;
+const saveMock = () => store.set("mock", mock);
+function fmtClock(s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}`; }
+function mockScore() { return mock.ids.filter(id => mock.answers[id] === QBANK[id].answer).length; }
+function renderMock() {
+  const answered = Object.keys(mock.answers).length;
+  const head = `<header class="page-head">
+    <h1>Mock exam</h1>
+    <p class="lede">${MOCK_N} multiple-choice questions in ${DATA.mockMinutes} minutes, drawn from the question bank in the exam's proportions. Answers and explanations appear only after you submit. "New mock" draws a different set.</p>
+  </header>
+  <div class="timer">
+    <span class="clock" id="clock">${fmtClock(mock.left)}</span>
+    ${mock.submitted ? "" : `<button class="btn primary" id="t-start">Start</button>`}
+    <button class="btn" id="m-new">New mock</button>
+    ${mock.submitted ? "" : `<button class="btn" id="m-submit">Submit</button>`}
+    <span class="score" id="mock-score" aria-live="polite">${mock.submitted ? `Score: ${mockScore()} / ${MOCK_N}` : `${answered} of ${MOCK_N} answered`}</span>
+  </div>`;
+  let summary = "";
+  if (mock.submitted) {
+    const per = {};
+    mock.ids.forEach(id => { const t = QBANK[id].topic; per[t] = per[t] || [0, 0]; per[t][1]++; if (mock.answers[id] === QBANK[id].answer) per[t][0]++; });
+    const s = mockScore();
+    summary = `<div class="mock-result" role="status"><h2>${s} / ${MOCK_N} (${Math.round(100 * s / MOCK_N)}%)</h2>
+      <p class="source-note">Every question below now shows the right answer, your pick, and the explanation. Go back to the topic pages with the lowest scores.</p>
+      <div class="table-wrap"><table><thead><tr><th>Topic</th><th>Right</th></tr></thead><tbody>${Object.entries(per).map(([t, [a, b]]) => `<tr><td><a href="#${t}">${esc(TOPIC[t].nav)}</a></td><td>${a} / ${b}</td></tr>`).join("")}</tbody></table></div></div>`;
+  }
+  const qs = mock.ids.map((id, i) => {
+    const q = QBANK[id], mine = mock.answers[id];
+    return `<div class="quiz" data-mq="${esc(id)}">
+      <div class="quiz-q"><span>Question ${i + 1} of ${MOCK_N}</span>${mock.submitted ? `<span>${esc(TOPIC[q.topic].nav)}</span>` : ""}</div>
+      <p class="qtext">${esc(q.q)}</p>${q.code ? codeBlock(q.code) : ""}
+      <div class="options">${q.options.map((o, j) => {
+        let cls = "";
+        if (mock.submitted) cls = j === q.answer ? "right" : j === mine ? "wrong" : "";
+        else if (j === mine) cls = "picked";
+        return `<button class="opt ${cls}" data-j="${j}" ${mock.submitted ? "disabled" : ""} aria-pressed="${j === mine ? "true" : "false"}"><span class="ltr">${LETTERS[j]}</span><span class="otx">${esc(o)}</span></button>`;
+      }).join("")}</div>
+      ${mock.submitted ? `<p class="why"><strong>${mine === undefined ? "Not answered. The answer is " + LETTERS[q.answer] + "." : mine === q.answer ? "Correct." : "Not quite. The answer is " + LETTERS[q.answer] + "."}</strong>${esc(q.why)}</p>` : ""}
+    </div>`;
+  }).join("");
+  return head + summary + `<div class="quiz-list">${qs}</div>` + pager("mock");
+}
+function stopMockTimer() { clearInterval(mockTimer); mockTimer = null; }
+function submitMock() {
+  stopMockTimer();
+  mock.submitted = true; saveMock();
+  const s = mockScore(), best = store.get("mockBest", null);
+  if (best === null || s > best) store.set("mockBest", s);
+  render();
+}
+function wireMock() {
+  const clock = document.getElementById("clock"), start = document.getElementById("t-start");
+  const paint = () => {
+    if (!document.getElementById("clock")) return;
+    clock.textContent = fmtClock(mock.left); clock.classList.toggle("low", mock.left <= 600);
+    if (start) start.textContent = mockTimer ? "Pause" : mock.left < MOCK_SECS ? "Resume" : "Start";
+  };
+  if (start) start.addEventListener("click", () => {
+    if (mockTimer) stopMockTimer();
+    else mockTimer = setInterval(() => {
+      mock.left = Math.max(0, mock.left - 1);
+      if (mock.left % 5 === 0) saveMock();
+      if (!mock.left) { submitMock(); return; }
+      paint();
+    }, 1000);
+    paint();
+  });
+  const sub = document.getElementById("m-submit");
+  if (sub) {
+    let armed = false;
+    sub.addEventListener("click", () => {
+      const left = MOCK_N - Object.keys(mock.answers).length;
+      if (left > 0 && !armed) { armed = true; sub.textContent = `${left} unanswered. Submit anyway?`; sub.classList.add("armed"); setTimeout(() => { if (armed && sub.isConnected) { armed = false; sub.textContent = "Submit"; sub.classList.remove("armed"); } }, 4000); return; }
+      submitMock();
+    });
+  }
+  const nw = document.getElementById("m-new");
+  let armedNew = false;
+  nw.addEventListener("click", () => {
+    if (!mock.submitted && Object.keys(mock.answers).length && !armedNew) { armedNew = true; nw.textContent = "Discard this attempt?"; nw.classList.add("armed"); setTimeout(() => { if (armedNew && nw.isConnected) { armedNew = false; nw.textContent = "New mock"; nw.classList.remove("armed"); } }, 4000); return; }
+    stopMockTimer();
+    mock = { ids: drawMock(mock.ids), answers: {}, submitted: false, left: MOCK_SECS }; saveMock(); render();
+  });
+  if (!mock.submitted) document.querySelectorAll("[data-mq]").forEach(el => el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+    mock.answers[el.dataset.mq] = +b.dataset.j; saveMock();
+    el.querySelectorAll(".opt").forEach(o => { o.classList.toggle("picked", o === b); o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    document.getElementById("mock-score").textContent = `${Object.keys(mock.answers).length} of ${MOCK_N} answered`;
+  })));
+  paint();
+}
+
+/* ---------- router ---------- */
+function currentView() { const h = location.hash.slice(1); return ORDER.includes(h) ? h : "home"; }
+function render() {
+  const v = currentView(), view = document.getElementById("view");
+  if (v !== "mock") stopMockTimer();
+  if (v === "home") view.innerHTML = renderHome();
+  else if (v === "mock") view.innerHTML = renderMock();
+  else view.innerHTML = renderTopic(TOPIC[v]);
+  view.querySelectorAll(".walk-slot").forEach(s => { if (D.walks[s.dataset.walk]) s._player = mountWalk(s, D.walks[s.dataset.walk]); });
+  if (v === "mock") wireMock();
+  else if (v !== "home") {
+    const t = TOPIC[v];
+    view.querySelectorAll(".quiz[data-qid]").forEach(el => { if (!el.dataset.qid) return; const q = QBANK[el.dataset.qid]; wireQuiz(el, q, ok => recordQuiz(q.id, ok)); });
+    t.demos.forEach(d => DEMOS[d][1]());
+    const rs = document.getElementById("q-reset");
+    let armed = false;
+    rs.addEventListener("click", () => {
+      if (!armed) { armed = true; rs.textContent = "Sure? Click again"; rs.classList.add("armed"); setTimeout(() => { if (armed && rs.isConnected) { armed = false; rs.textContent = "Clear my answers on this page"; rs.classList.remove("armed"); } }, 3500); return; }
+      t.quizzes.forEach(q => delete results[q.id]); store.set("quiz", results); render();
+    });
+  }
+  renderNav();
+  window.scrollTo(0, 0);
+}
+/* ---------- presenter mode ---------- */
+let stopIndex = -1;
+function setPresenter(on) {
+  if (on) document.documentElement.setAttribute("data-presenter", "");
+  else document.documentElement.removeAttribute("data-presenter");
+  store.set("presenter", on);
+  document.getElementById("presenter-toggle").setAttribute("aria-pressed", on ? "true" : "false");
+  if (!on) document.querySelectorAll(".stop-current").forEach(s => s.classList.remove("stop-current"));
+}
+function stops() { return [...document.querySelectorAll("#view .notes h3, #view .walk-slot, #view .demo, #view .quiz")]; }
+function step(dir) {
+  const list = stops(); if (!list.length) return;
+  const cur = list[stopIndex];
+  const r = cur && cur.getBoundingClientRect();
+  if (!r || r.bottom < 0 || r.top > innerHeight) {
+    /* the presenter scrolled away: continue from what is on screen, not from the old stop */
+    const below = list.findIndex(s => s.getBoundingClientRect().top > 1);
+    if (dir > 0) stopIndex = below === -1 ? list.length - 1 : below;
+    else stopIndex = below <= 0 ? 0 : below - 1;
+  } else {
+    stopIndex = stopIndex + dir;
+  }
+  stopIndex = Math.max(0, Math.min(list.length - 1, stopIndex));
+  list.forEach((s, i) => s.classList.toggle("stop-current", i === stopIndex));
+  list[stopIndex].scrollIntoView({ block: "start" });
+}
+document.getElementById("presenter-toggle").addEventListener("click", () => setPresenter(!isPresenter()));
+document.addEventListener("keydown", e => {
+  const t = e.target;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;   /* Caps Lock safe */
+  if (key === "p") { e.preventDefault(); setPresenter(!isPresenter()); return; }
+  if (!isPresenter() || !stops().length) return;   /* no stops (e.g. Overview): keep normal scrolling */
+  if (["ArrowDown", "ArrowRight", "j"].includes(key)) { e.preventDefault(); step(1); }
+  else if (["ArrowUp", "ArrowLeft", "k"].includes(key)) { e.preventDefault(); step(-1); }
+});
+
+window.addEventListener("hashchange", () => { stopIndex = -1; render(); });
+setPresenter(store.get("presenter", false) === true);
+render();
+
+/* On phones the rail is a sticky strip; the mock-exam timer sticks just below it. */
+function syncRailHeight() { document.documentElement.style.setProperty("--rail-h", document.querySelector(".rail").offsetHeight + "px"); }
+syncRailHeight();
+window.addEventListener("resize", syncRailHeight);
+</script>
